@@ -17,7 +17,7 @@ jobs:
       platforms: linux/amd64,linux/arm64
       context: .
       file: ./Dockerfile
-      meta-images: ghcr.io/firstdotorg/postfix
+      meta-images: ghcr.io/firstdotorg/maildev
       meta-tags: |
         type=raw,value=latest
         type=semver,pattern=v{{major}}
