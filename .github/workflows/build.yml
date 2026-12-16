@@ -1,0 +1,33 @@
+name: Publish ghcr image
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    uses: docker/github-builder/.github/workflows/build.yml@v1
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      output: image
+      push: ${{ github.event_name != 'pull_request' }}
+      platforms: linux/amd64,linux/arm64
+      context: .
+      file: ./Dockerfile
+      meta-images: ghcr.io/firstdotorg/postfix
+      meta-tags: |
+        type=raw,value=latest
+        type=semver,pattern=v{{major}}
+        type=semver,pattern=v{{major}}.{{minor}}
+        type=semver,pattern=v{{version}}
+    secrets:
+      registry-auths: |
+        - registry: ghcr.io
+          username: ${{ vars.GHCR_USERNAME }}
+          password: ${{ secrets.GHCR_TOKEN }}
+        - registry: dhi.io
+          username: ${{ vars.DHI_USERNAME }}
+          password: ${{ secrets.DHI_TOKEN }}

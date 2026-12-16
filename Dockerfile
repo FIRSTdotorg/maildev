@@ -4,7 +4,7 @@
 # corepack activates the exact pnpm version pinned in package.json's
 # `packageManager` field — but only once package.json is present in the workdir,
 # so the first pnpm invocation happens after it's copied (in the deps stage).
-FROM node:22-alpine AS base
+FROM dhi.io/node:26-alpine3.23-dev AS base
 RUN apk add --no-cache tzdata
 ENV TZ=UTC
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
@@ -38,6 +38,7 @@ RUN pnpm --filter=maildev deploy --prod --config.inject-workspace-packages=true 
 # ── Production ───────────────────────────────────────────────────────────────
 FROM base AS prod
 ENV NODE_ENV=production
+RUN apk del apk-tools busybox corepack git
 USER node
 WORKDIR /home/node/app
 COPY --chown=node:node --from=build /prod ./
